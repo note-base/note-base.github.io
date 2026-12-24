@@ -1,613 +1,471 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Note Base | 개인 아카이브</title>
-
-  <!-- Pretendard 웹폰트 (깔끔한 한글 가독성) -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <!-- 포인트용 세리프 폰트 (서브타이틀) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-            serif: ['"Newsreader"', 'Georgia', 'serif'],
-          },
-          colors: {
-            canvas: '#f2f2f3',
-            ink: '#18181B',
-            muted: '#71717A',
-          },
-        },
-      },
-    };
-  </script>
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Note Base</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
-    /* 기본 타이포그래피 및 부드러운 스크롤 */
-    html {
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: rgba(17, 24, 39, 0.08);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --radius-card: 18px;
+      --radius-thumb: 12px;
+      --max-w: 560px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 40px;
+      margin-bottom: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover { background: #f9fafb; }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .profile {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: #1f242d;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.12);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    body {
-      background-color: #f2f2f3;
-      color: #18181B;
-      min-height: 100dvh;
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
     }
 
-    /* 카드 호버 및 탭 인터랙션 */
-    .link-card {
-      background-color: #FFFFFF;
-      border: 1px solid rgba(0, 0, 0, 0.04);
-      border-radius: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.02);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.22s ease;
+    .section-label {
+      margin: 22px 0 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
     }
 
-    .link-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03);
-      border-color: rgba(0, 0, 0, 0.07);
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .link-card:active {
-      transform: translateY(0) scale(0.99);
+    .card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 52px 1fr 36px;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
-    /* 페이지 로드 시 순차 페이드인 애니메이션 */
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-hover);
     }
 
-    .animate-fade-up {
-      opacity: 0;
-      animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .card-link {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-card);
+      text-decoration: none;
+      z-index: 1;
     }
 
-    /* 2줄 말줄임 */
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-thumb);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    /* 바텀 시트 트랜지션 */
+    .thumb svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .card-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      padding: 0 4px;
+      word-break: keep-all;
+    }
+
+    .more-btn {
+      position: relative;
+      z-index: 2;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .more-btn:hover {
+      background: rgba(17, 24, 39, 0.05);
+      color: var(--text);
+    }
+
     .sheet-backdrop {
-      transition: opacity 0.22s ease;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
     }
-    .sheet-panel {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    .sheet-title {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 4px 8px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-action {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      padding: 12px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .sheet-action:hover { background: #f3f4f6; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      background: #111827;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
   </style>
 </head>
-<body class="font-sans selection:bg-zinc-900 selection:text-white">
-  <!-- 메인 컨테이너 (모바일 퍼스트, 데스크톱 중앙 최대 560px) -->
-  <div class="mx-auto w-full max-w-[560px] min-h-[100dvh] flex flex-col px-5 pt-6 pb-12 sm:px-6 sm:pt-10">
-
-    <!-- 상단 유틸리티 바 (오른쪽 공유 버튼만 깔끔하게 배치) -->
-    <header class="flex items-center justify-end mb-2">
-      <button
-        id="page-share-btn"
-        type="button"
-        aria-label="페이지 공유하기"
-        class="w-10 h-10 rounded-full bg-white border border-black/[0.05] shadow-sm flex items-center justify-center text-zinc-700 hover:text-zinc-950 hover:shadow-md active:scale-95 transition-all"
-      >
-        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-          <polyline points="16 6 12 2 8 6"/>
-          <line x1="12" y1="2" x2="12" y2="15"/>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <button id="shareBtn" class="icon-btn" type="button" aria-label="페이지 공유">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12" />
+          <path d="m17 8-5-5-5 5" />
+          <path d="M5 21h14" />
         </svg>
       </button>
+    </div>
+
+    <header class="profile">
+      <div id="avatar" class="avatar">NB</div>
+      <h1 id="siteTitle" class="title">Note Base</h1>
+      <p id="siteSubtitle" class="subtitle">개인 아카이브</p>
     </header>
 
-    <!-- 프로필 영역 (JS로 동적 렌더링) -->
-    <section id="profile-section" class="flex flex-col items-center text-center mt-1 mb-8 animate-fade-up"></section>
-
-    <!-- 링크 섹션 영역 (JS로 동적 렌더링) -->
-    <main id="links-container" class="flex-1 space-y-7"></main>
-
-    <!-- 하단 미니멀 푸터 -->
-    <footer id="footer-section" class="mt-12 pt-4 text-center text-xs text-zinc-400 tracking-normal"></footer>
+    <main id="sections"></main>
   </div>
 
-  <!-- 개별 링크 옵션 바텀 시트 모달 -->
-  <div
-    id="link-modal"
-    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-link-title"
-  >
-    <!-- 배경 딤 -->
-    <div id="modal-backdrop" class="sheet-backdrop fixed inset-0 bg-black/35 backdrop-blur-[2px] opacity-0"></div>
-
-    <!-- 모달 패널 -->
-    <div
-      id="modal-panel"
-      class="sheet-panel relative z-10 w-full max-w-[440px] bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 sm:pb-6 shadow-2xl translate-y-full sm:translate-y-4"
-    >
-      <!-- 모바일 드래그 핸들 -->
-      <div class="w-10 h-1 bg-zinc-200 rounded-full mx-auto mb-5 sm:hidden"></div>
-
-      <!-- 선택된 링크 요약 -->
-      <div class="flex items-center gap-3.5 pb-4 border-b border-zinc-100">
-        <div id="modal-thumb" class="w-12 h-12 rounded-[10px] shrink-0 overflow-hidden flex items-center justify-center"></div>
-        <div class="min-w-0 flex-1">
-          <h3 id="modal-link-title" class="text-[15px] font-semibold text-zinc-900 truncate"></h3>
-          <p id="modal-link-url" class="text-xs text-zinc-400 truncate mt-0.5"></p>
-        </div>
-        <button
-          id="modal-close-btn"
-          type="button"
-          aria-label="닫기"
-          class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-500 transition-colors shrink-0"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- 액션 버튼들 -->
-      <div class="mt-4 space-y-2.5">
-        <button
-          id="modal-copy-btn"
-          type="button"
-          class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.99] text-white text-sm font-medium flex items-center justify-center gap-2 transition-all"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          <span>링크 복사하기</span>
-        </button>
-
-        <a
-          id="modal-open-btn"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="w-full py-3.5 px-4 rounded-2xl bg-zinc-100 hover:bg-zinc-200/80 active:scale-[0.99] text-zinc-800 text-sm font-medium flex items-center justify-center gap-2 transition-all"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
-          <span>새 탭에서 열기</span>
-        </a>
-      </div>
+  <div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div id="sheetTitle" class="sheet-title"></div>
+      <button id="openTabBtn" class="sheet-action" type="button">새 탭에서 열기</button>
+      <button id="copyLinkBtn" class="sheet-action" type="button">링크 복사</button>
+      <button id="closeSheetBtn" class="sheet-action" type="button">닫기</button>
     </div>
   </div>
 
-  <!-- 하단 토스트 알림 -->
-  <div
-    id="toast"
-    role="status"
-    aria-live="polite"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200"
-  >
-    <div class="bg-zinc-900/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
-      <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"/>
-      </svg>
-      <span id="toast-message">링크가 복사되었습니다</span>
-    </div>
-  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    /**
-     * =========================================================================
-     * [사이트 설정 데이터]
-     * 아래 SITE_DATA 객체의 내용만 수정하면 페이지 전체가 자동으로 업데이트됩니다.
-     * =========================================================================
-     */
+    const ICONS = {
+      book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-2.2-1.7-5-2-7.5-1.5v13c2.5-.5 5.3-.2 7.5 1.5 2.2-1.7 5-2 7.5-1.5V5c-2.5-.5-5.3-.2-7.5 1.5Z"/><path d="M12 6.5V20"/></svg>`,
+      hockey: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4 10 19a2 2 0 0 1-1.7 1H5a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1h2.5"/><path d="M5 4 14 19a2 2 0 0 0 1.7 1H19a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1h-2.5"/></svg>`,
+      snowflake: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>`,
+      music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      plane: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.6 5.3 3.2-2.6 2.6-2.5-.6-1.4 1.4 3.4 2.1 2.1 3.4 1.4-1.4-.6-2.5 2.6-2.6 3.2 5.3 2.6-1.2c.5-.2.8-.6.7-1.1Z"/></svg>`
+    };
+
     const SITE_DATA = {
-      // 1. 프로필 및 기본 정보
-      profile: {
-        title: "Note Base",                   // 메인 이름 또는 브랜드명
-        subtitle: "개인 아카이브",             // 서브타이틀
-        avatarUrl: "",                        // 프로필 이미지 URL (비워두면 아래 모노그램이 표시됨)
-        avatarText: "NB",                     // 이미지가 없을 때 표시할 이니셜
-        avatarBg: "#1c1917",                  // 모노그램 배경색 (딥 차콜)
-        footerText: "© Note Base",            // 하단 카피라이트 문구 (비워두면 숨김)
-      },
-
-      // 2. 프로필 하단 소셜 아이콘 (필요할 때 아래 주석을 해제해 추가하세요)
-      // 지원 아이콘 type: "instagram", "blog", "threads", "youtube", "mail"
-      socials: [
-        // { type: "instagram", label: "Instagram", url: "https://instagram.com" },
-        // { type: "blog", label: "Blog", url: "https://blog.naver.com" },
-        // { type: "mail", label: "Email", url: "mailto:hello@example.com" },
-      ],
-
-      // 3. 링크 섹션 목록
-      // - header를 빈 문자열("")로 두면 소제목 없이 표시됩니다.
-      // - thumbnailUrl에 이미지 주소를 넣으면 썸네일이 표시되고, 비워두면 fallbackColor와 fallbackIcon으로 아이콘 카드가 생성됩니다.
-      // - 지원 fallbackIcon: "spark", "book", "palette", "calendar", "folder", "music", "link"
+      initials: "NB",
+      title: "Note Base",
+      subtitle: "개인 아카이브",
       sections: [
         {
-          header: "Archive",
+          label: "Archive",
           links: [
             {
               title: "샬롯 메이슨 서재",
-              description: "",
               url: "https://note-base.github.io/charlotte/",
-              thumbnailUrl: "",
-              fallbackColor: "linear-gradient(135deg, #3f4f44 0%, #2c3630 100%)",
-              fallbackIcon: "book",
+              icon: "book",
+              iconBg: "#3a433d"
             },
             {
-  title: "바인이의 겨울방학 숙제 미션 ❄️",
-  url: "https://note-base.github.io/2027winter-homework/",
-  icon: "snowflake",
-  iconBg: "#2c5282" // 차분한 윈터 네이비 (기존 속성명이 color나 bg라면 그 이름 사용)
-},
+              title: "SICA KNIGHTS TRAINING BOARD 🏒",
+              url: "https://note-base.github.io/icehockey/",
+              icon: "hockey",
+              iconBg: "#243447"
+            },
             {
-              title: "2027 클래식 시즌",
-              description: "",
+              title: "바인이의 겨울방학 숙제 미션 ❄️",
+              url: "https://note-base.github.io/2027winter-homework/",
+              icon: "snowflake",
+              iconBg: "#2c5282"
+            },
+            {
+              title: "2027 클래식 시즌 🎻",
               url: "https://note-base.github.io/2027orchestra/",
-              thumbnailUrl: "",
-              fallbackColor: "linear-gradient(135deg, #8c2626 0%, #6b1d1d 100%)",
-              fallbackIcon: "music",
+              icon: "music",
+              iconBg: "#6e1f24"
             },
             {
-  title: "2027 시드니 가족여행",
-  url: "https://note-base.github.io/2027sydney/",
-  icon: "plane",
-  color: "#1e5f74"
-}
-          ],
-        },
-      ],
+              title: "2027 시드니 가족여행 🐨",
+              url: "https://note-base.github.io/2027sydney/",
+              icon: "plane",
+              iconBg: "#1e4e5f"
+            }
+          ]
+        }
+      ]
     };
 
-    /* =========================================================================
-       아이콘 SVG 모음 (외부 이미지 없이도 깔끔하게 렌더링)
-       ========================================================================= */
-    const SOCIAL_ICONS = {
-      instagram: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
-      blog: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
-      threads: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 0-3.5 6.06"/><path d="M15 12a3 3 0 1 0-3 3c1.66 0 3-1 3-3v-1.5a4.5 4.5 0 0 0-9 0"/></svg>`,
-      youtube: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>`,
-      mail: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
-    };
-
-    const THUMB_ICONS = {
-      spark: `<svg class="w-6 h-6 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>`,
-      book: `<svg class="w-6 h-6 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-      plane: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.6 5.3 3.2-2.6 2.6-2.5-.6-1.4 1.4 3.4 2.1 2.1 3.4 1.4-1.4-.6-2.5 2.6-2.6 3.2 5.3 2.6-1.2c.5-.2.8-.6.7-1.1Z"/></svg>`,
-      snowflake: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>`,
-      palette: `<svg class="w-6 h-6 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg>`,
-      calendar: `<svg class="w-6 h-6 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
-      folder: `<svg class="w-6 h-6 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
-      music: `<svg class="w-6 h-6 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-      link: `<svg class="w-6 h-6 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
-    };
-
-    /* =========================================================================
-       유틸리티 함수 (클립보드 복사, 토스트 알림, HTML 이스케이프)
-       ========================================================================= */
+    const toastEl = document.getElementById("toast");
+    const backdropEl = document.getElementById("sheetBackdrop");
+    const sheetTitleEl = document.getElementById("sheetTitle");
+    let activeItem = null;
     let toastTimer = null;
 
-    function showToast(message = "링크가 복사되었습니다") {
-      const toast = document.getElementById("toast");
-      const toastMsg = document.getElementById("toast-message");
-      toastMsg.textContent = message;
-
-      toast.classList.remove("opacity-0", "translate-y-2");
-      toast.classList.add("opacity-100", "translate-y-0");
-
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove("opacity-100", "translate-y-0");
-        toast.classList.add("opacity-0", "translate-y-2");
-      }, 2200);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
     }
 
-    function copyTextToClipboard(text) {
+    async function copyText(text) {
       try {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
+        await navigator.clipboard.writeText(text);
+        showToast("링크가 복사되었습니다.");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
         document.execCommand("copy");
-        document.body.removeChild(textarea);
-        showToast("링크가 복사되었습니다");
-      } catch (err) {
-        showToast("복사에 실패했습니다");
+        ta.remove();
+        showToast("링크가 복사되었습니다.");
       }
     }
 
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    function openSheet(item) {
+      activeItem = item;
+      sheetTitleEl.textContent = `${item.title} · ${item.url}`;
+      backdropEl.classList.add("open");
     }
 
-    /* =========================================================================
-       썸네일 마크업 생성 (이미지 URL이 있으면 img, 없으면 그래픽 배지)
-       ========================================================================= */
-    function createThumbnailHTML(link, sizeClass = "w-12 h-12") {
-      const bg = link.fallbackColor || "linear-gradient(135deg, #27272A 0%, #3F3F46 100%)";
-      const iconSvg = THUMB_ICONS[link.fallbackIcon] || THUMB_ICONS.link;
-
-      if (link.thumbnailUrl && link.thumbnailUrl.trim() !== "") {
-        return `
-          <div class="${sizeClass} rounded-[10px] overflow-hidden shrink-0 bg-zinc-100 ring-1 ring-black/[0.04]">
-            <img
-              src="${escapeHtml(link.thumbnailUrl)}"
-              alt="${escapeHtml(link.title)}"
-              class="w-full h-full object-cover"
-              loading="lazy"
-              onerror="this.parentElement.style.background='${bg}'; this.parentElement.innerHTML='${iconSvg.replace(/'/g, "\\'")}'; this.parentElement.classList.add('flex','items-center','justify-center');"
-            />
-          </div>
-        `;
-      }
-
-      return `
-        <div
-          class="${sizeClass} rounded-[10px] shrink-0 flex items-center justify-center shadow-inner"
-          style="background: ${bg};"
-        >
-          ${iconSvg}
-        </div>
-      `;
+    function closeSheet() {
+      backdropEl.classList.remove("open");
+      activeItem = null;
     }
 
-    /* =========================================================================
-       페이지 렌더링
-       ========================================================================= */
-    function renderPage() {
-      const { profile, socials, sections } = SITE_DATA;
+    function render() {
+      document.getElementById("avatar").textContent = SITE_DATA.initials;
+      document.getElementById("siteTitle").textContent = SITE_DATA.title;
+      document.getElementById("siteSubtitle").textContent = SITE_DATA.subtitle;
 
-      // 문서 타이틀 동기화
-      document.title = `${profile.title} | Link Hub`;
+      const container = document.getElementById("sections");
+      container.innerHTML = "";
 
-      // 1. 프로필 렌더링
-      const profileSection = document.getElementById("profile-section");
-      const avatarMarkup = profile.avatarUrl && profile.avatarUrl.trim() !== ""
-        ? `<img src="${escapeHtml(profile.avatarUrl)}" alt="${escapeHtml(profile.title)}" class="w-full h-full object-cover" />`
-        : `<span class="text-3xl font-serif font-medium text-white tracking-tight select-none">${escapeHtml(profile.avatarText || profile.title.charAt(0))}</span>`;
-
-      const socialsMarkup = (socials && socials.length > 0)
-        ? `
-          <div class="flex items-center justify-center gap-2.5 mt-4">
-            ${socials.map((s) => `
-              <a
-                href="${escapeHtml(s.url)}"
-                target="${s.url.startsWith("mailto:") ? "_self" : "_blank"}"
-                rel="noopener noreferrer"
-                aria-label="${escapeHtml(s.label)}"
-                title="${escapeHtml(s.label)}"
-                class="w-9 h-9 rounded-full bg-white border border-black/[0.05] shadow-sm flex items-center justify-center text-zinc-600 hover:text-zinc-950 hover:-translate-y-0.5 hover:shadow transition-all"
-              >
-                ${SOCIAL_ICONS[s.type] || SOCIAL_ICONS.blog}
-              </a>
-            `).join("")}
-          </div>
-        `
-        : "";
-
-      profileSection.innerHTML = `
-        <div
-          class="w-24 h-24 rounded-full overflow-hidden flex items-center justify-center shadow-md ring-4 ring-white mb-4"
-          style="background: ${profile.avatarBg || "#18181B"};"
-        >
-          ${avatarMarkup}
-        </div>
-        <h1 class="text-[22px] sm:text-2xl font-bold text-zinc-900 tracking-[-0.03em]">
-          ${escapeHtml(profile.title)}
-        </h1>
-        ${profile.subtitle ? `
-          <p class="font-serif text-[15px] text-zinc-500 mt-1 tracking-normal">
-            ${escapeHtml(profile.subtitle)}
-          </p>
-        ` : ""}
-        ${socialsMarkup}
-      `;
-
-      // 2. 링크 섹션 렌더링
-      const linksContainer = document.getElementById("links-container");
-      linksContainer.innerHTML = "";
-
-      let animIndex = 1;
-
-      sections.forEach((section) => {
-        const sectionEl = document.createElement("section");
-        sectionEl.className = "space-y-3";
-
-        // 소제목 (있을 때만 표시)
-        if (section.header && section.header.trim() !== "") {
-          const headerEl = document.createElement("h2");
-          headerEl.className = "text-[14px] font-bold text-zinc-800 text-center tracking-[-0.01em] pt-1 pb-0.5 animate-fade-up";
-          headerEl.style.animationDelay = `${animIndex * 55}ms`;
-          headerEl.textContent = section.header;
-          sectionEl.appendChild(headerEl);
-          animIndex++;
+      SITE_DATA.sections.forEach((sec) => {
+        if (sec.label) {
+          const label = document.createElement("div");
+          label.className = "section-label";
+          label.textContent = sec.label;
+          container.appendChild(label);
         }
 
-        // 카드 리스트
-        section.links.forEach((link) => {
-          const cardWrapper = document.createElement("div");
-          cardWrapper.className = "animate-fade-up";
-          cardWrapper.style.animationDelay = `${animIndex * 55}ms`;
-          animIndex++;
+        const list = document.createElement("div");
+        list.className = "list";
 
-          const card = document.createElement("a");
-          card.href = link.url;
-          card.target = "_blank";
-          card.rel = "noopener noreferrer";
-          card.className = "link-card group relative grid grid-cols-[48px_1fr_48px] items-center min-h-[72px] px-3 py-2.5 gap-2 text-left";
+        sec.links.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "card";
 
-          card.innerHTML = `
-            <!-- 왼쪽 썸네일 -->
-            ${createThumbnailHTML(link, "w-12 h-12")}
+          const thumb = document.createElement("div");
+          thumb.className = "thumb";
+          thumb.style.background = item.iconBg || "#2c3038";
+          thumb.innerHTML = ICONS[item.icon] || ICONS.book;
 
-            <!-- 중앙 텍스트 (좌우 48px 대칭으로 시각적 정중앙 정렬) -->
-            <div class="min-w-0 text-center px-1">
-              <div class="text-[15px] font-semibold text-[#18181B] leading-[1.4] line-clamp-2">
-                ${escapeHtml(link.title)}
-              </div>
-              ${link.description ? `
-                <div class="text-[12px] text-zinc-400 truncate mt-0.5 font-normal">
-                  ${escapeHtml(link.description)}
-                </div>
-              ` : ""}
-            </div>
+          const title = document.createElement("div");
+          title.className = "card-title";
+          title.textContent = item.title;
 
-            <!-- 오른쪽 점 3개 옵션 버튼 -->
-            <div class="flex justify-end">
-              <button
-                type="button"
-                aria-label="${escapeHtml(link.title)} 옵션 열기"
-                class="more-btn w-9 h-9 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 active:scale-95 transition-colors shrink-0"
-              >
-                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor">
-                  <circle cx="12" cy="5" r="1.75"/>
-                  <circle cx="12" cy="12" r="1.75"/>
-                  <circle cx="12" cy="19" r="1.75"/>
-                </svg>
-              </button>
-            </div>
-          `;
+          const link = document.createElement("a");
+          link.className = "card-link";
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.setAttribute("aria-label", item.title);
 
-          // 점 3개 버튼 클릭 시 링크 이동 막고 바텀 시트 열기
-          const moreBtn = card.querySelector(".more-btn");
+          const moreBtn = document.createElement("button");
+          moreBtn.className = "more-btn";
+          moreBtn.type = "button";
+          moreBtn.setAttribute("aria-label", `${item.title} 옵션`);
+          moreBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>`;
           moreBtn.addEventListener("click", (e) => {
             e.preventDefault();
             e.stopPropagation();
-            openLinkModal(link);
+            openSheet(item);
           });
 
-          cardWrapper.appendChild(card);
-          sectionEl.appendChild(cardWrapper);
+          card.append(thumb, title, link, moreBtn);
+          list.appendChild(card);
         });
 
-        linksContainer.appendChild(sectionEl);
-      });
-
-      // 3. 푸터 렌더링
-      const footerEl = document.getElementById("footer-section");
-      footerEl.textContent = profile.footerText || "";
-    }
-
-    /* =========================================================================
-       바텀 시트 모달 제어
-       ========================================================================= */
-    const modal = document.getElementById("link-modal");
-    const modalBackdrop = document.getElementById("modal-backdrop");
-    const modalPanel = document.getElementById("modal-panel");
-    const modalThumb = document.getElementById("modal-thumb");
-    const modalTitle = document.getElementById("modal-link-title");
-    const modalUrl = document.getElementById("modal-link-url");
-    const modalCopyBtn = document.getElementById("modal-copy-btn");
-    const modalOpenBtn = document.getElementById("modal-open-btn");
-    const modalCloseBtn = document.getElementById("modal-close-btn");
-
-    let activeLink = null;
-
-    function openLinkModal(link) {
-      activeLink = link;
-      modalThumb.innerHTML = createThumbnailHTML(link, "w-12 h-12");
-      modalTitle.textContent = link.title;
-      modalUrl.textContent = link.url.replace(/^https?:\/\//, "");
-      modalOpenBtn.href = link.url;
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-
-      // 다음 프레임에서 트랜지션 적용
-      requestAnimationFrame(() => {
-        modalBackdrop.classList.remove("opacity-0");
-        modalBackdrop.classList.add("opacity-100");
-        modalPanel.classList.remove("translate-y-full", "sm:translate-y-4");
-        modalPanel.classList.add("translate-y-0");
+        container.appendChild(list);
       });
     }
 
-    function closeLinkModal() {
-      modalBackdrop.classList.remove("opacity-100");
-      modalBackdrop.classList.add("opacity-0");
-      modalPanel.classList.remove("translate-y-0");
-      modalPanel.classList.add("translate-y-full", "sm:translate-y-4");
-
-      setTimeout(() => {
-        modal.classList.remove("flex");
-        modal.classList.add("hidden");
-        activeLink = null;
-      }, 240);
-    }
-
-    modalBackdrop.addEventListener("click", closeLinkModal);
-    modalCloseBtn.addEventListener("click", closeLinkModal);
-    modalCopyBtn.addEventListener("click", () => {
-      if (activeLink) {
-        copyTextToClipboard(activeLink.url);
-        closeLinkModal();
-      }
-    });
-
-    // ESC 키로 모달 닫기
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
-        closeLinkModal();
-      }
-    });
-
-    /* =========================================================================
-       상단 페이지 공유 버튼 (Web Share API 지원 시 네이티브 공유, 아니면 URL 복사)
-       ========================================================================= */
-    document.getElementById("page-share-btn").addEventListener("click", async () => {
-      const shareData = {
-        title: SITE_DATA.profile.title,
-        text: SITE_DATA.profile.subtitle || SITE_DATA.profile.title,
-        url: window.location.href,
-      };
-
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const shareData = { title: SITE_DATA.title, url: window.location.href };
       if (navigator.share) {
         try {
           await navigator.share(shareData);
           return;
-        } catch (err) {
-          // 사용자가 공유를 취소한 경우 무시
-          if (err && err.name === "AbortError") return;
-        }
+        } catch {}
       }
-      copyTextToClipboard(window.location.href);
+      copyText(window.location.href);
     });
 
-    // 초기 렌더링 실행
-    window.addEventListener("DOMContentLoaded", renderPage);
+    document.getElementById("openTabBtn").addEventListener("click", () => {
+      if (activeItem) window.open(activeItem.url, "_blank", "noopener,noreferrer");
+      closeSheet();
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      if (activeItem) copyText(activeItem.url);
+      closeSheet();
+    });
+
+    document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+    backdropEl.addEventListener("click", (e) => {
+      if (e.target === backdropEl) closeSheet();
+    });
+
+    render();
   </script>
 </body>
 </html>
